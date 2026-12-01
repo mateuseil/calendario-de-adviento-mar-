@@ -1,0 +1,2 @@
+Pon aquí tus fotografías, vídeos, PDFs u otros archivos.
+Ejemplo en regalos.js: imagen: "regalos/foto.jpg", enlace: "regalos/carta.pdf".

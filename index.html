@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0e0e"><title>Resident Evil | Operación Adviento</title><link rel="stylesheet" href="estilos.css"></head><body><header class="top"><div class="wrap"><a class="brand" href="#inicio"><span class="logo"></span><span>RESIDENT <b>EVIL</b></span></a><nav class="nav"><a href="#inicio">Inicio</a><a href="#calendario">Calendario</a><a href="#archivo">Expedientes</a></nav><div class="controls"><div class="music-control"><button type="button" class="control" id="musicToggle" aria-pressed="false" title="Reproducir Go Tell Aunt Rhody">▶ MÚSICA</button><input id="musicVolume" type="range" min="0" max="100" value="30" aria-label="Volumen de la música" title="Volumen de la música"></div><button class="control" id="sound" aria-pressed="false" title="Activar efectos sonoros">FX OFF</button><span class="corp"><span class="logo"></span><span>UMBRELLA<br><small>CORPORATION</small></span></span></div></div></header>
+<section class="hero" id="inicio"><div class="wrap"><div class="kicker">Umbrella Corporation / Operación 24</div><h1><small>Calendario de</small><span>Adviento</span></h1><div class="sub">Raccoon City te desea felices fiestas</div><p>24 días. 24 sorpresas.<br>Desde Umbrella Corporation te traemos este calendario especial.<br>Abre una casilla cada día… si te atreves.</p><div class="stamp">RACCOON POLICE DEPT.<br><strong>ACCESO RESTRINGIDO</strong><br>OPERACIÓN DICIEMBRE 2026</div></div></section>
+<main class="wrap" id="calendario"><div class="statusbar"><section class="panel progress"><div class="flex"><span class="mini">Estado de la misión</span><span class="live">Sistema operativo</span></div><div class="meter" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><i id="meter"></i></div><div class="flex"><span class="mini" id="count">0 / 24 archivos recuperados</span><span class="statbig" id="percent">00%</span></div></section><section class="panel clock"><div><div class="mini" id="clockTitle">Próximo desbloqueo</div><div class="time" id="clock">--:--:--</div><div class="caption" id="clockCaption">Día 01 · 1 de diciembre de 2026</div></div><span class="logo seal"></span></section></div>
+<div class="sectionhead"><div><div class="kicker">Inventario de operaciones / 01—24</div><h2>Selecciona un compartimento</h2></div><div class="legend"><span>Sellado / caducado</span><span>Disponible hoy</span><span>Recuperado</span></div></div><section class="grid" id="grid" aria-label="24 casillas del calendario"></section>
+<div class="sectionhead" id="archivo"><div><div class="kicker">Base de datos / R.P.D.</div><h2>Expediente recuperado</h2></div></div><section class="panel inventory"><div class="visual"><img id="detailArt" alt="Sello de Umbrella"></div><div class="description"><div class="mini" id="detailCode">ARCHIVO // SIN SELECCIÓN</div><h3 id="detailTitle">Acceso restringido</h3><p id="detailText">Abre un compartimento disponible para recuperar una recompensa y consultar su expediente. Solo puedes recuperar el archivo correspondiente al día de hoy.</p><p class="quote" id="detailQuote">«La supervivencia empieza aquí.»</p><span class="tag" id="detailTag">CONFIDENCIAL</span><a id="detailGift" class="gift-link" hidden target="_blank" rel="noopener noreferrer"></a></div><aside class="dossier"><span class="mini">ARCHIVO UMBRELLA</span><p id="dossierCode">#1998-DIC-XX</p><p id="dossierText">Acceso restringido a personal autorizado.</p><b>CONFIDENCIAL</b></aside></section></main>
+<footer class="footer"><div class="wrap"><div class="brand"><span class="logo"></span> R.P.D. / UMBRELLA</div><span>Proyecto fan no oficial · Resident Evil pertenece a Capcom.<br>Ilustraciones originales inspiradas en la saga.</span><span>HORARIO PENINSULAR · DICIEMBRE 2026<br><button type="button" class="admin-entry" id="adminEntry">ACCESO ADMINISTRADOR</button></span></div></footer>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="dialog-top"><span id="modalCode">ARCHIVO 01</span><button class="x" id="close" aria-label="Cerrar">×</button></div><div class="modal-visual"><img id="modalArt" alt=""></div><div class="modal-body"><span class="mini" id="modalTag"></span><h2 id="modalTitle"></h2><p id="modalText"></p><a id="modalGift" class="gift-link" hidden target="_blank" rel="noopener noreferrer"></a><button class="primary" id="collect">RECUPERAR ARCHIVO</button></div></dialog><div class="notice" id="notice" role="status"></div>
+<dialog id="adminDialog" aria-labelledby="adminTitle" class="admin-dialog">
+  <div class="dialog-top"><span>UMBRELLA // NIVEL DE ACCESO 5</span><button type="button" class="x" id="adminClose" aria-label="Cerrar administración">×</button></div>
+  <div class="admin-content">
+    <h2 id="adminTitle">Administración</h2>
+    <form id="adminLogin">
+      <p>Introduce la contraseña de administrador.</p>
+      <label for="adminPassword">Contraseña</label>
+      <input type="password" id="adminPassword" autocomplete="current-password" required>
+      <button class="primary" type="submit">AUTORIZAR ACCESO</button>
+      <p id="adminError" role="alert" hidden>Contraseña incorrecta. Acceso denegado.</p>
+    </form>
+    <section id="adminTools" hidden>
+      <p class="admin-session">● SESIÓN DE ADMINISTRADOR ACTIVA</p>
+      <p>Las pruebas no cuentan como regalos abiertos. Las fechas del calendario normal no cambian.</p>
+      <label for="adminDay">Selecciona una casilla</label>
+      <select id="adminDay"></select>
+      <div class="admin-actions"><button type="button" class="primary" id="adminPreview">Previsualizar regalo</button><button type="button" class="control" id="adminResetDay">Volver a cerrar casilla</button></div>
+      <p id="adminDayState" class="mini"></p>
+      <div id="adminGiftPreview" hidden>
+        <div class="mini">VISTA PREVIA // NO REGISTRADA</div>
+        <img id="adminGiftArt" alt="">
+        <h3 id="adminGiftTitle"></h3><p id="adminGiftCategory" class="mini"></p><p id="adminGiftText"></p><p id="adminGiftQuote" class="quote"></p><a id="adminGiftLink" class="gift-link" hidden target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <div class="admin-actions admin-bottom"><button type="button" class="control" id="adminResetAll">Reiniciar todo el progreso</button><button type="button" class="control" id="adminLogout">Cerrar sesión</button></div>
+      <p id="adminMessage" role="status"></p>
+    </section>
+  </div>
+</dialog>
+<script src="regalos.js"></script><script src="calendario.js"></script><audio id="backgroundMusic" loop preload="metadata" src="recursos/musica.mp3"></audio><script src="musica.js"></script><script src="admin-config.js"></script><script src="administrador.js"></script></body></html>
