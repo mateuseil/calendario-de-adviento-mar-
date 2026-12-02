@@ -1,0 +1,9 @@
+ACTUALIZACIÓN PARA GITHUB PAGES — DICIEMBRE 2026
+
+1. Sube calendario.js, administrador.js, index.html, estilos.css y reactivaciones.json a la misma carpeta que tu index.html publicado. Sustituye los archivos correspondientes. Si personalizaste index.html o estilos.css, conserva una copia antes de sustituirlos.
+2. NO sustituyas regalos.js, admin-config.js, musica.js, recursos/ ni regalos/.
+3. El día 1 viene reactivado por defecto. Para otros días, abre reactivaciones.json en GitHub, pulsa el lápiz, cambia los números y confirma con Commit changes. Ejemplo: {"diasReactivados": [1, 3]}.
+4. Para revocar todos los permisos: {"diasReactivados": []}. Solo se permiten días pasados: el 3 no se podrá abrir antes del 3 de diciembre aunque esté en la lista.
+5. Una vez publicado el cambio, se consulta el JSON al cargar, al volver a la pestaña y cada 30 segundos. Si GitHub Pages aún no ha publicado el cambio, habrá que esperar al despliegue. Si abres el HTML como archivo local, el navegador puede bloquear la lectura del JSON; usa GitHub Pages o un servidor local.
+6. El panel administrador permite preparar el JSON para copiarlo, no publicar cambios. El progreso y los reinicios siguen siendo locales por navegador. El permiso global se mantiene hasta que lo retires del archivo. Los regalos ya abiertos seguirán consultables en los navegadores donde se abrieron.
+7. Los archivos públicos y la contraseña de administrador local no son secretos: no incluyas datos privados ni tokens de GitHub.

@@ -32,14 +32,31 @@ function todayParts(){const p=Object.fromEntries(dateFormat.formatToParts(new Da
 function todayDay(){const [y,m,d]=todayParts();return y===year&&m===12&&d<=24?d:0}
 function dateNumber(){const [y,m,d]=todayParts();return y*10000+m*100+d}
 function getSaved(){try{const v=JSON.parse(localStorage.getItem(storageKey)||'[]');return new Set(Array.isArray(v)?v.filter(n=>Number.isInteger(n)&&n>=1&&n<=24&&dateNumber()>=20261200+n):[])}catch{return new Set()}}
-// Permisos extraordinarios: solo días caducados, en este navegador.
-const recoveryKey = storageKey + '_recovery';
+// Permisos compartidos: se leen de reactivaciones.json publicado en GitHub Pages.
+// Abrir un regalo no modifica este archivo ni consume el permiso en otros dispositivos.
+let recovery = new Set(), recoveryLoaded = false, recoveryBusy = false;
+let opened=getSaved(),selected=null,sound=false,audioCtx,timer;
 function isExpired(day){return Number.isInteger(day)&&day>=1&&day<=24&&dateNumber()>20261200+day}
-function getRecovery(){try{const v=JSON.parse(localStorage.getItem(recoveryKey)||'[]');return new Set(Array.isArray(v)?v.filter(isExpired):[])}catch{return new Set()}}
-let opened=getSaved(),recovery=getRecovery(),selected=null,sound=false,audioCtx,timer;
 function canRecover(day){return isExpired(day)&&!opened.has(day)&&recovery.has(day)}
 function canOpen(day){return Number.isInteger(day)&&day>=1&&day<=24&&(opened.has(day)||day===todayDay()||canRecover(day))}
-function saveRecovery(){try{localStorage.setItem(recoveryKey,JSON.stringify([...recovery]))}catch{notify('No se ha podido guardar el permiso en este navegador.')}}
+async function loadSharedRecovery(){
+ if(recoveryBusy)return;
+ recoveryBusy=true;
+ try {
+  const url=new URL('reactivaciones.json',document.baseURI);
+  url.searchParams.set('v',String(Date.now()));
+  const response=await fetch(url,{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const config=await response.json();
+  if(!Array.isArray(config.diasReactivados))throw new Error('Configuración inválida');
+  const next=new Set(config.diasReactivados.filter(day=>Number.isInteger(day)&&day>=1&&day<=24));
+  const changed=!recoveryLoaded||next.size!==recovery.size||[...next].some(day=>!recovery.has(day));
+  recovery=next; recoveryLoaded=true;
+  if(changed)render();
+  document.dispatchEvent(new Event('reactivaciones-actualizadas'));
+ }catch(err){console.warn('No se pudo leer reactivaciones.json; se conservan los últimos permisos válidos de esta sesión.',err);}
+ finally{recoveryBusy=false;}
+}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify([...opened]))}catch{notify('No se ha podido guardar en este navegador.')}}
 function play(done=false){if(!sound)return;try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain(),now=audioCtx.currentTime;o.type='triangle';o.frequency.value=done?330:94;g.gain.setValueAtTime(.07,now);g.gain.exponentialRampToValueAtTime(.001,now+.3);o.connect(g).connect(audioCtx.destination);o.start();o.stop(now+.31)}catch{}}
 function render(){const active=todayDay(),date=dateNumber();$('grid').replaceChildren();data.forEach((f,i)=>{const day=i+1,done=opened.has(day),restored=canRecover(day),ready=(day===active||restored)&&!done,expired=date>20261200+day&&!done&&!restored,el=document.createElement('button');el.type='button';el.className='door '+(done?'open':ready?'ready':expired?'locked expired':'locked')+(day===24?' special':'')+(restored?' restored':'');el.disabled=!canOpen(day);const state=done?'Abierto':restored?'Reactivado':ready?'Abrir hoy':expired?'Caducado':'Bloqueado';el.setAttribute('aria-label',`Día ${day}, ${done?f[0]+', recuperado':state}`);el.innerHTML=`<span class="num">${String(day).padStart(2,'0')}</span><span class="state">${state}</span><span class="code">${done?'✓':day===24?'ESPECIAL':''}</span><img class="art ${done?'':'sealed'}" alt="" >`;el.querySelector("img").src=done?arts[i]:seal;el.onclick=()=>openDay(day);$('grid').append(el)});const count=opened.size;$('meter').style.width=count/24*100+'%';$('meter').parentNode.setAttribute('aria-valuenow',count);$('count').textContent=`${count} / 24 días completados`;$('percent').textContent=Math.round(count/24*100)+'%';updateClock()}
@@ -50,9 +67,14 @@ function giftLink(id, day){
  try{const url=new URL(r.enlace,document.baseURI);if(!['https:','http:','file:'].includes(url.protocol))return;a.href=url.href;a.textContent=r.textoEnlace||'Abrir regalo';a.hidden=false}catch{}
 }
 function detail(day){giftLink('detailGift',day);const f=day&&opened.has(day)?data[day-1]:null;$('detailArt').src=f?arts[day-1]:seal;$('detailArt').alt=f?f[0]:'Sello de Umbrella';$('detailCode').textContent=f?`DÍA ${day}`:'ARCHIVO // SIN SELECCIÓN';$('detailTitle').textContent=f?f[0]:'Acceso restringido';$('detailText').textContent=f?f[2]:'Solo se pueden abrir las casillas del día o las reactivadas por el administrador. Los expedientes ya recuperados pueden consultarse.';$('detailQuote').textContent=f?`«${f[3]}»`:'«La supervivencia empieza aquí.»';$('detailTag').textContent=f?f[1].toUpperCase():'CONFIDENCIAL';$('dossierCode').textContent=f?`#1998-DIC-${String(day).padStart(2,'0')}`:'#1998-DIC-XX';$('dossierText').textContent=f?f[2]:'La información permanece sellada hasta que se autorice el acceso.'}
-function openDay(day){if(!canOpen(day)){render();return}const already=opened.has(day);opened.add(day);if(!already){save();if(recovery.delete(day))saveRecovery();}selected=day;detail(day);render();const f=data[day-1];$('modalCode').textContent=`ARCHIVO ${String(day).padStart(2,'0')} // ${already?'RECUPERADO':'DESCLASIFICADO'}`;$('modalTag').textContent=f[1];$('modalTitle').textContent=f[0];$('modalText').textContent=f[2];giftLink('modalGift',day);$('modalArt').src=arts[day-1];$('modalArt').alt=f[0];$('collect').textContent='CERRAR EXPEDIENTE';play(!already);$('modal').showModal();if(!already)notify('Archivo recuperado · Inventario actualizado')}
+function openDay(day){if(!canOpen(day)){render();return}const already=opened.has(day);opened.add(day);if(!already){save();}selected=day;detail(day);render();const f=data[day-1];$('modalCode').textContent=`ARCHIVO ${String(day).padStart(2,'0')} // ${already?'RECUPERADO':'DESCLASIFICADO'}`;$('modalTag').textContent=f[1];$('modalTitle').textContent=f[0];$('modalText').textContent=f[2];giftLink('modalGift',day);$('modalArt').src=arts[day-1];$('modalArt').alt=f[0];$('collect').textContent='CERRAR EXPEDIENTE';play(!already);$('modal').showModal();if(!already)notify('Archivo recuperado · Inventario actualizado')}
 function notify(msg){$('notice').textContent=msg;$('notice').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('notice').classList.remove('show'),2600)}
 $('collect').onclick=$('close').onclick=()=>$('modal').close();$('modal').addEventListener('click',e=>{if(e.target===$('modal')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
 $('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);$('sound').textContent=sound?'FX ON':'FX OFF';play(true)};
 function updateClock(){const d=dateNumber(),active=todayDay();if(d>20261224){$('clockTitle').textContent='Operación finalizada';$('clock').textContent='24 DIC';$('clockCaption').textContent='Los archivos recuperados siguen disponibles.';return}const next=d<20261201?1:active+1;const target=Date.UTC(year,11,next,0,0,0)-3600000;const seconds=Math.max(0,Math.ceil((target-Date.now())/1000)),days=Math.floor(seconds/86400),h=Math.floor(seconds%86400/3600),m=Math.floor(seconds%3600/60),s=seconds%60;$('clockTitle').textContent=active&&!opened.has(active)?`Día ${String(active).padStart(2,'0')} · Tiempo restante`:'Próximo desbloqueo';if(next===25)$('clockTitle').textContent='Fin de la operación';$('clock').textContent=(days?days+'d ':'')+[h,m,s].map(v=>String(v).padStart(2,'0')).join(':');$('clockCaption').textContent=active&&!opened.has(active)?'Abre el archivo de hoy antes de medianoche.':next===25?'25 de diciembre · Cierre':`Día ${String(next).padStart(2,'0')} · ${next} de diciembre de ${year}`}
 detail([...opened].at(-1)||null);render();let last=dateNumber();function tick(){const d=dateNumber();if(d!==last){last=d;render()}else updateClock()}setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});window.addEventListener('focus',tick);
+
+loadSharedRecovery();
+setInterval(loadSharedRecovery,30000);
+window.addEventListener("focus",loadSharedRecovery);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadSharedRecovery()});

@@ -1,4 +1,4 @@
-// Panel local de administración y permisos extraordinarios para días caducados.
+// Panel local. Los permisos globales se publican desde GitHub, no desde este panel.
 (() => {
   const dialog = $('adminDialog');
   const login = $('adminLogin');
@@ -20,9 +20,11 @@
     const day = chosenDay();
     $('adminDayState').textContent = opened.has(day) ? 'Estado: abierto' : canRecover(day) ? 'Estado: reactivado · listo para abrir' : day === todayDay() ? 'Estado: disponible hoy' : dateNumber() > 20261200 + day ? 'Estado: caducado' : 'Estado: bloqueado por fecha';
     $('adminResetDay').disabled = !opened.has(day);
-    $('adminResetAll').disabled = opened.size === 0 && recovery.size === 0;
-    $('adminRecoverDay').disabled = !isExpired(day) || opened.has(day) || recovery.has(day);
-    $('adminRevokeDay').disabled = !canRecover(day);
+    $('adminResetAll').disabled = opened.size === 0;
+    $('adminRecoverDay').disabled = !recoveryLoaded || !isExpired(day) || recovery.has(day);
+    $('adminRevokeDay').disabled = !recoveryLoaded || !recovery.has(day);
+    if (!recoveryLoaded) $('adminDayState').textContent += ' · Configuración global no disponible';
+    else if (recovery.has(day)) $('adminDayState').textContent += ' · Permiso global publicado';
   }
   function resetView() {
     authenticated = false;
@@ -91,41 +93,37 @@
     preview.hidden = true;
     updateStatus();
   }
+  // Genera el JSON para pegar en GitHub. Nunca se almacenan tokens de GitHub en el navegador.
+  function proposeConfig(day, enable) {
+    const next = new Set(recovery);
+    if (enable) next.add(day); else next.delete(day);
+    const json = JSON.stringify({diasReactivados: [...next].sort((a,b)=>a-b)}, null, 2);
+    window.prompt('Copia este contenido y sustituye reactivaciones.json en GitHub. Guarda con Commit changes.', json);
+    message.textContent = 'El permiso no cambiará hasta que publiques el JSON en GitHub Pages.';
+  }
   $('adminRecoverDay').onclick = () => {
-    if (!authenticated) return;
-    const day = chosenDay();
-    if (!isExpired(day) || opened.has(day) || recovery.has(day)) return;
-    recovery.add(day);
-    saveRecovery();
-    refreshCalendar();
-    message.textContent = `Día ${day} reactivado. Cierra sesión y ábrelo desde el calendario.`;
+    if (!authenticated || !recoveryLoaded || !isExpired(chosenDay()) || recovery.has(chosenDay())) return;
+    proposeConfig(chosenDay(), true);
   };
   $('adminRevokeDay').onclick = () => {
-    if (!authenticated || !canRecover(chosenDay())) return;
-    const day = chosenDay();
-    recovery.delete(day);
-    saveRecovery();
-    refreshCalendar();
-    message.textContent = `Permiso revocado. Día ${day} caducado de nuevo.`;
+    if (!authenticated || !recoveryLoaded || !recovery.has(chosenDay())) return;
+    proposeConfig(chosenDay(), false);
   };
+  document.addEventListener('reactivaciones-actualizadas',()=>{if(authenticated)updateStatus()});
   $('adminResetDay').onclick = () => {
     if (!authenticated || !opened.has(chosenDay())) return;
     const day = chosenDay();
-    if (!confirm(`¿Volver a cerrar el día ${day}? Si su fecha ya pasó, quedará caducado.`)) return;
+    if (!confirm(`¿Volver a cerrar el día ${day}? Si tiene permiso global seguirá disponible; de lo contrario respetará su fecha.`)) return;
     opened.delete(day);
-    recovery.delete(day);
     save();
-    saveRecovery();
     refreshCalendar();
-    message.textContent = `Día ${day} cerrado. Vuelve a respetar su fecha original.`;
+    message.textContent = `Día ${day} cerrado. Se conserva el permiso global, si existe.`;
   };
   $('adminResetAll').onclick = () => {
-    if (!authenticated || (!opened.size && !recovery.size)) return;
-    if (!confirm('¿Reiniciar las 24 casillas y borrar todas las reactivaciones en este navegador?')) return;
+    if (!authenticated || !opened.size) return;
+    if (!confirm('¿Reiniciar las 24 casillas en este navegador? Los permisos globales no cambiarán.')) return;
     opened.clear();
-    recovery.clear();
     save();
-    saveRecovery();
     refreshCalendar();
     message.textContent = 'Progreso reiniciado en este navegador.';
   };
