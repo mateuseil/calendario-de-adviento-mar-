@@ -79,11 +79,11 @@ const REGALOS = {
 
   // DÍA 07
   7: {
-    titulo: "Llave antigua",
-    descripcion: "Una llave de latón con un símbolo grabado. Quizá encaje en una cerradura que ya has visto.",
-    categoria: "Objeto clave",
+    titulo: "Clair Obscur: Expedition 33",
+    descripcion: "Un pequeño juego que me gustaria que te jugaras y que creo que puede llegar a gustarte(C90NZ-3CBW8-HHD9W)",
+    categoria: "historia",
     frase: "Cada puerta esconde una historia.",
-    imagen: "",
+    imagen: "regalos/regalo7.jpg",
     enlace: "",
     textoEnlace: "Abrir regalo"
   },
