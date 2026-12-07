@@ -61,7 +61,7 @@ const REGALOS = {
     descripcion: "NUEVA SKIN!!!! (RA-BYLU4R6BTWTZEQ2U)",
     categoria: "SKIN",
     frase: "Respira. Aún no ha terminado.",
-    imagen: "regalos/regalo5.jpeg",
+    imagen: "regalos/regalo5.jpg",
     enlace: "",
     textoEnlace: "Abrir regalo"
   },
