@@ -35,11 +35,11 @@ const REGALOS = {
 
   // DÍA 03
   3: {
-    titulo: "Pistola de servicio",
-    descripcion: "Un arma de servicio registrada en el inventario del departamento de policía. Un clásico del survival horror.",
-    categoria: "Equipo R.P.D.",
-    frase: "Mantén la calma, agente.",
-    imagen: "",
+    titulo: "Halloween - Civilian Costumes Pack",
+    descripcion: "Espero que te guste este pequeño detalle y el traje de gatita que tanto querias xd. Furra",
+    categoria: "halloween",
+    frase: "regalito regalito.",
+    imagen: "regalos/regalo3.jpeg",
     enlace: "",
     textoEnlace: "Abrir regalo"
   },
