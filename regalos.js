@@ -39,7 +39,7 @@ const REGALOS = {
     descripcion: "Espero que te guste este pequeño detalle y el traje de gatita que tanto querias xd. Furra",
     categoria: "halloween",
     frase: "regalito regalito.",
-    imagen: "regalos/regalo3.jpeg",
+    imagen: "regalos/regalo3.jpg",
     enlace: "",
     textoEnlace: "Abrir regalo"
   },
