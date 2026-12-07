@@ -57,11 +57,11 @@ const REGALOS = {
 
   // DÍA 05
   5: {
-    titulo: "Spray de primeros auxilios",
-    descripcion: "Un clásico aerosol de emergencia. La mejor compañía en los pasillos de la comisaría.",
-    categoria: "Suministro médico",
+    titulo: "tarjeta de 20 eurillos jeje",
+    descripcion: "NUEVA SKIN!!!! (RA-BYLU4R6BTWTZEQ2U)",
+    categoria: "SKIN",
     frase: "Respira. Aún no ha terminado.",
-    imagen: "",
+    imagen: "regalos/regalo5.jpeg",
     enlace: "",
     textoEnlace: "Abrir regalo"
   },
