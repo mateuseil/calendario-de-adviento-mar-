@@ -68,11 +68,11 @@ const REGALOS = {
 
   // DÍA 06
   6: {
-    titulo: "Informe policial",
-    descripcion: "Un informe incompleto de la comisaría. Alguien arrancó las últimas páginas antes de la evacuación.",
-    categoria: "Documento confidencial",
-    frase: "Las respuestas están en los archivos.",
-    imagen: "",
+    titulo: "Resident Evil 5 Gold Edition",
+    descripcion: "Para cuando lo juguemos porque aun no terminamos el 6 xd (00MCQ-WWBHR-J772B)",
+    categoria: "resident evil",
+    frase: "sex",
+    imagen: "regalos/regalo6.jpg",
     enlace: "",
     textoEnlace: "Abrir regalo"
   },
