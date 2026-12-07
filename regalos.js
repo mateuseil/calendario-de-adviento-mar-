@@ -36,7 +36,7 @@ const REGALOS = {
   // DÍA 03
   3: {
     titulo: "Halloween - Civilian Costumes Pack",
-    descripcion: "Espero que te guste este pequeño detalle y el traje de gatita que tanto querias xd. Furra",
+    descripcion: "Espero que te guste este pequeño detalle y el traje de gatita que tanto querias xd. Furra (mira steam)",
     categoria: "halloween",
     frase: "regalito regalito.",
     imagen: "regalos/regalo3.jpg",
@@ -46,11 +46,11 @@ const REGALOS = {
 
   // DÍA 04
   4: {
-    titulo: "Hierba roja",
-    descripcion: "Una variedad que potencia los efectos curativos de la hierba verde al combinarse con ella.",
-    categoria: "Muestra botánica",
-    frase: "La combinación correcta lo cambia todo.",
-    imagen: "",
+    titulo: "Amnesia Trilogy",
+    descripcion: "una coleccion de juegos de terror psicologico que creo que te pueden llegar a gustar aunque sean en primera persona.(PEKR7-85YZ9-E2KZI / 45JCV-0N8QD-M7RR8 / IH6ZE-TQQ8E-WY03R)",
+    categoria: "Terror",
+    frase: "jejejejejeje",
+    imagen: "regalos/regalo4.jpeg",
     enlace: "",
     textoEnlace: "Abrir regalo"
   },
